@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Pencatatan Buku</title>
+  <style>
+    body { font-family: Arial, sans-serif; padding: 20px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    th, td { border: 1px solid #999; padding: 8px; text-align: left; }
+    th { background-color: #f0f0f0; }
+    .form-container { margin-top: 20px; background: #eaf4ff; padding: 15px; border-radius: 10px; }
+    input, select, button { padding: 8px; margin-top: 5px; width: 100%; }
+    button { background: #007bff; color: white; border: none; border-radius: 5px; cursor: pointer; }
+    button:hover { background: #0056b3; }
+  </style>
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-database.js"></script>
+</head>
+<body>
+  <h2 style="color:#007bff;">Pencatatan Buku</h2>
+  <p>Berikut pencatatan buku dalam bentuk tabel:</p>
+
+  <table id="bookTable">
+    <thead>
+      <tr>
+        <th>No</th>
+        <th>Judul Buku</th>
+        <th>Penulis</th>
+        <th>Tahun</th>
+        <th>Kategori</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <div class="form-container">
+    <h3>Tambah Buku Baru</h3>
+    <label>Judul Buku:</label>
+    <input type="text" id="judul">
+    <label>Penulis:</label>
+    <input type="text" id="penulis">
+    <label>Tahun:</label>
+    <input type="number" id="tahun">
+    <label>Kategori:</label>
+    <select id="kategori">
+      <option value="">-- Pilih Kategori --</option>
+      <option value="Novel">Novel</option>
+      <option value="Fiksi">Fiksi</option>
+      <option value="Pelajaran">Pelajaran</option>
+      <option value="Artikel">Artikel</option>
+      <option value="Berita">Berita</option>
+    </select>
+    <button onclick="tambahBuku()">Tambah Buku</button>
+  </div>
+
+  <script type="module">
+    // Konfigurasi Firebase
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    // Inisialisasi Firebase
+    const app = firebase.initializeApp(firebaseConfig);
+    const db = firebase.database();
+
+    const bookTable = document.querySelector("#bookTable tbody");
+
+    function tambahBuku() {
+      const judul = document.getElementById("judul").value;
+      const penulis = document.getElementById("penulis").value;
+      const tahun = document.getElementById("tahun").value;
+      const kategori = document.getElementById("kategori").value;
+
+      if (!judul || !penulis || !tahun || !kategori) {
+        alert("Harap isi semua kolom!");
+        return;
+      }
+
+      const newBookRef = db.ref("books").push();
+      newBookRef.set({
+        judul,
+        penulis,
+        tahun,
+        kategori
+      });
+
+      document.getElementById("judul").value = "";
+      document.getElementById("penulis").value = "";
+      document.getElementById("tahun").value = "";
+      document.getElementById("kategori").value = "";
+    }
+
+    // Menampilkan data secara real-time
+    db.ref("books").on("value", snapshot => {
+      bookTable.innerHTML = "";
+      let no = 1;
+      snapshot.forEach(childSnapshot => {
+        const data = childSnapshot.val();
+        const row = `<tr>
+          <td>${no++}</td>
+          <td>${data.judul}</td>
+          <td>${data.penulis}</td>
+          <td>${data.tahun}</td>
+          <td>${data.kategori}</td>
+        </tr>`;
+        bookTable.innerHTML += row;
+      });
+    });
+  </script>
+</body>
+</html>
